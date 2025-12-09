@@ -1,0 +1,156 @@
+﻿@using Back_U2_W2_D1_Ajax.Models.Entities
+@model List<Studente>
+
+@{
+    ViewBag.Title = "Lista Studenti";
+}
+
+<h1>Lista Studenti</h1>
+<hr />
+
+<div class="my-3">
+    <button class="btn btn-primary" id="createStudentBtn">Aggiungi Studente</button>
+</div>
+
+@if (Model.Count == 0)
+{
+    <h3>Non ci sono studenti registrati</h3>
+}
+else
+{
+    <table id="studentsTable" class="table table-striped">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Cognome</th>
+                <th>Email</th>
+                <th>Data di nascita</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td>@s.Nome</td>
+                    <td>@s.Cognome</td>
+                    <td>@s.Email</td>
+                    <td>@s.DataDiNascita.ToShortDateString()</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<div class="modal fade" id="createStudentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content" id="createStudentModalBody">
+            <!-- Qui si deve caricare la modale -->
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+
+        function buildDataTable(){
+            new DataTable("#studentsTable", {
+                layout: {
+                    topStart: {
+                        buttons: ['copy', 'excel', 'pdf']
+                    }
+                }
+            });
+        }
+
+        function addShowModalListener(){
+            document.addEventListener('DOMContentLoaded', () => {
+                const createStudentBtn = document.getElementById("createStudentBtn");
+                if(!createStudentBtn) return;
+
+                createStudentBtn.addEventListener('click', async () => {
+
+                    const res = await fetch("/Studente/Create", { method: 'GET' });
+                    if(!res.ok) return;
+
+                    const data = await res.text();
+                    if(!data) return;
+
+                    const modalBody = document.getElementById("createStudentModalBody");
+                    if(!modalBody) return;
+
+                    modalBody.innerHTML = data;
+
+                    const modalElement = document.getElementById("createStudentModal");
+                    if(!modalElement) return;
+
+                    const modalObj = bootstrap.Modal.getOrCreateInstance(modalElement);
+                    modalObj.show();
+
+                    const form = document.getElementById("createStudenteForm");
+                    if(!form) return;
+
+                    rebuildValidator(form);
+
+                    form.addEventListener('submit', async (e) => {
+                        e.preventDefault();
+
+                        const saveBtn = document.getElementById("saveStudenteBtn");
+                        if(!saveBtn) return;
+                        const originalText = saveBtn.innerText;
+                         // Validazione client-side
+                        if(!$(form).valid()){
+                            return;
+                        }
+
+                        let dots = 0;
+                        const baseText = "Salvando";
+                        const interval = setInterval(() => {
+                            dots = (dots + 1) % 4;
+                            saveBtn.innerText = baseText + ".".repeat(dots);
+                        }, 500);
+
+                        const formData = new FormData(form);
+                        const res = await fetch("/Studente/Create", {
+                            method: 'POST',
+                            body: formData
+                        });
+
+                        clearInterval(interval);
+                        saveBtn.innerText = originalText;
+
+                        if(!res.ok) return;
+
+                        const html = await res.text();
+
+                        modalBody.innerHTML = html;
+
+                        // Se il form non contiene input, significa che è stato salvato
+                        if(!html.includes('input')){
+                            modalObj.hide();
+                            window.location.reload();
+                        } else {
+                            
+                            rebuildValidator(document.getElementById("createStudenteForm"));
+                        }
+
+                    });
+                });
+
+            });
+        }
+
+        function rebuildValidator(form){
+            if(form){
+                form.removeAttribute("data-valmsg-replace");
+                form.removeAttribute("data-valmsg-for");
+                $(form).removeData("validator");
+                $(form).removeData("unobtrusiveValidation");
+                $.validator.unobtrusive.parse(form);
+            }
+        }
+
+        addShowModalListener();
+        buildDataTable();
+
+    </script>
+}

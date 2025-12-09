@@ -1,0 +1,42 @@
+﻿@using Back_U2_W2_D1_Ajax.Models.Entities
+@model Studente
+
+<form id="createStudenteForm" asp-action="Create" method="post">
+    <div class="modal-header">
+        <h5 class="modal-title">Aggiungi Studente</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+
+    <div class="modal-body">
+
+        <div class="mb-3">
+            <label asp-for="Nome" class="form-label"></label>
+            <input asp-for="Nome" class="form-control" />
+            <span asp-validation-for="Nome" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Cognome" class="form-label"></label>
+            <input asp-for="Cognome" class="form-control" />
+            <span asp-validation-for="Cognome" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="DataDiNascita" class="form-label"></label>
+            <input asp-for="DataDiNascita" type="date" class="form-control" />
+            <span asp-validation-for="DataDiNascita" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" type="email" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+
+    </div>
+
+    <div class="modal-footer">
+        <button type="submit" id="saveStudenteBtn" class="btn btn-success">Salva</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
+    </div>
+</form>
